@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Регистрация - Кинотеатр "Премьера"</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-gray-900 text-white min-h-screen">
+    <nav class="bg-gray-800 border-b border-gray-700">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+          <div class="flex items-center space-x-8">
+            <a href="/" class="text-2xl font-bold text-red-500">
+              <i class="fas fa-film mr-2"></i>Премьера
+            </a>
+            <div class="hidden md:flex space-x-6">
+              <a
+                href="movies.html"
+                class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium"
+                >Фильмы</a
+              >
+              <a
+                href="movies.html?sort=newest"
+                class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium"
+                >Новинки</a
+              >
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-4">
+            <a
+              href="login.html"
+              class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-md text-sm font-medium"
+              >Войти</a
+            >
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <div
+      class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8"
+    >
+      <div class="max-w-md w-full space-y-8">
+        <div>
+          <h2 class="mt-6 text-center text-3xl font-extrabold">Регистрация</h2>
+          <p class="mt-2 text-center text-sm text-gray-400">
+            Или
+            <a
+              href="login.html"
+              class="font-medium text-red-500 hover:text-red-400"
+            >
+              войдите в существующий аккаунт
+            </a>
+          </p>
+        </div>
+        <form class="mt-8 space-y-6" onsubmit="register(event)">
+          <div
+            id="errorMessage"
+            class="hidden bg-red-600 border border-red-500 text-white px-4 py-3 rounded"
+          ></div>
+
+          <div class="space-y-4">
+            <div>
+              <label for="name" class="sr-only">Имя</label>
+              <input
+                id="name"
+                name="name"
+                type="text"
+                required
+                class="relative block w-full px-3 py-2 border border-gray-600 bg-gray-800 placeholder-gray-400 text-white rounded-md focus:outline-none focus:ring-red-500 focus:border-red-500 focus:z-10 sm:text-sm"
+                placeholder="Полное имя"
+              />
+            </div>
+            <div>
+              <label for="email" class="sr-only">Email</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                required
+                class="relative block w-full px-3 py-2 border border-gray-600 bg-gray-800 placeholder-gray-400 text-white rounded-md focus:outline-none focus:ring-red-500 focus:border-red-500 focus:z-10 sm:text-sm"
+                placeholder="Email адрес"
+              />
+            </div>
+            <div>
+              <label for="phone" class="sr-only">Телефон</label>
+              <input
+                id="phone"
+                name="phone"
+                type="tel"
+                required
+                class="relative block w-full px-3 py-2 border border-gray-600 bg-gray-800 placeholder-gray-400 text-white rounded-md focus:outline-none focus:ring-red-500 focus:border-red-500 focus:z-10 sm:text-sm"
+                placeholder="Номер телефона"
+              />
+            </div>
+            <div>
+              <label for="password" class="sr-only">Пароль</label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                required
+                class="relative block w-full px-3 py-2 border border-gray-600 bg-gray-800 placeholder-gray-400 text-white rounded-md focus:outline-none focus:ring-red-500 focus:border-red-500 focus:z-10 sm:text-sm"
+                placeholder="Пароль"
+              />
+            </div>
+            <div>
+              <label for="confirmPassword" class="sr-only"
+                >Подтверждение пароля</label
+              >
+              <input
+                id="confirmPassword"
+                name="confirmPassword"
+                type="password"
+                required
+                class="relative block w-full px-3 py-2 border border-gray-600 bg-gray-800 placeholder-gray-400 text-white rounded-md focus:outline-none focus:ring-red-500 focus:border-red-500 focus:z-10 sm:text-sm"
+                placeholder="Подтвердите пароль"
+              />
+            </div>
+          </div>
+
+          <div>
+            <button
+              type="submit"
+              class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+            >
+              Зарегистрироваться
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      async function register(event) {
+        event.preventDefault();
+
+        const form = event.target;
+        const formData = new FormData(form);
+        const name = formData.get("name");
+        const email = formData.get("email");
+        const phone = formData.get("phone");
+        const password = formData.get("password");
+        const confirmPassword = formData.get("confirmPassword");
+
+        if (password !== confirmPassword) {
+          showError("Пароли не совпадают");
+          return;
+        }
+
+        try {
+          const response = await fetch("/auth/register", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ name, email, phone, password }),
+          });
+
+          const result = await response.json();
+
+          if (response.ok) {
+            if (result.redirect) {
+              window.location.href = result.redirect;
+            } else {
+              window.location.href = "/";
+            }
+          } else {
+            showError(result.error || "Ошибка регистрации");
+          }
+        } catch (error) {
+          showError("Ошибка соединения с сервером");
+        }
+      }
+
+      function showError(message) {
+        const errorDiv = document.getElementById("errorMessage");
+        errorDiv.textContent = message;
+        errorDiv.classList.remove("hidden");
+      }
+    </script>
+  </body>
+</html>

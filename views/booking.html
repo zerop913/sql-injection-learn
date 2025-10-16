@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Бронирование билетов - Кинотеатр "Премьера"</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-gray-900 text-white min-h-screen">
+    <nav class="bg-gray-800 border-b border-gray-700">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+          <div class="flex items-center space-x-8">
+            <a href="/" class="text-2xl font-bold text-red-500">
+              <i class="fas fa-film mr-2"></i>Премьера
+            </a>
+            <div class="hidden md:flex space-x-6">
+              <a
+                href="/"
+                class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium"
+                >Главная</a
+              >
+              <a
+                href="movies.html"
+                class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium"
+                >Фильмы</a
+              >
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-4" id="userNav"></div>
+        </div>
+      </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div id="loadingMessage" class="text-center py-12">
+        <div
+          class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-red-500"
+        ></div>
+        <p class="mt-2 text-gray-400">Загрузка...</p>
+      </div>
+
+      <div id="bookingContent" class="hidden">
+        <div class="mb-8">
+          <a
+            href="javascript:history.back()"
+            class="text-red-500 hover:text-red-400 text-sm"
+          >
+            <i class="fas fa-arrow-left mr-1"></i>Назад к фильму
+          </a>
+          <h1 class="text-3xl font-bold mt-2">Бронирование билетов</h1>
+        </div>
+
+        <div class="bg-gray-800 rounded-lg p-6 mb-8">
+          <div class="flex items-center space-x-4">
+            <img
+              id="moviePoster"
+              src=""
+              alt=""
+              class="w-16 h-20 object-cover rounded"
+            />
+            <div>
+              <h2 id="movieTitle" class="text-xl font-semibold"></h2>
+              <div class="text-gray-400 space-y-1">
+                <p>
+                  <i class="fas fa-calendar mr-2"></i
+                  ><span id="showDate"></span>
+                </p>
+                <p>
+                  <i class="fas fa-clock mr-2"></i><span id="showTime"></span>
+                </p>
+                <p>
+                  <i class="fas fa-door-open mr-2"></i
+                  ><span id="hallName"></span>
+                </p>
+              </div>
+            </div>
+            <div class="ml-auto text-right">
+              <p class="text-sm text-gray-400">Цена билета</p>
+              <p id="ticketPrice" class="text-2xl font-bold text-red-500"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-gray-800 rounded-lg p-6 mb-8">
+          <h3 class="text-xl font-semibold mb-6">Выберите места</h3>
+
+          <div class="mb-8">
+            <div class="bg-gray-700 h-2 rounded-full mb-2"></div>
+            <p class="text-center text-sm text-gray-400">ЭКРАН</p>
+          </div>
+
+          <div id="seatMap" class="grid grid-cols-10 gap-2 mb-6"></div>
+
+          <div class="flex items-center justify-center space-x-6 text-sm">
+            <div class="flex items-center">
+              <div class="w-4 h-4 bg-gray-600 rounded mr-2"></div>
+              <span>Свободно</span>
+            </div>
+            <div class="flex items-center">
+              <div class="w-4 h-4 bg-red-600 rounded mr-2"></div>
+              <span>Занято</span>
+            </div>
+            <div class="flex items-center">
+              <div class="w-4 h-4 bg-green-600 rounded mr-2"></div>
+              <span>Выбрано</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-gray-800 rounded-lg p-6">
+          <div class="flex justify-between items-center mb-4">
+            <div>
+              <p class="text-sm text-gray-400">
+                Выбрано мест: <span id="selectedCount">0</span>
+              </p>
+              <p id="selectedSeats" class="text-gray-300"></p>
+            </div>
+            <div class="text-right">
+              <p class="text-sm text-gray-400">Итого к оплате:</p>
+              <p id="totalPrice" class="text-2xl font-bold text-red-500">0 ₽</p>
+            </div>
+          </div>
+
+          <button
+            id="bookButton"
+            onclick="confirmBooking()"
+            class="w-full bg-red-600 hover:bg-red-700 disabled:bg-gray-600 disabled:cursor-not-allowed px-6 py-3 rounded-md font-medium transition-colors"
+            disabled
+          >
+            Забронировать билеты
+          </button>
+        </div>
+      </div>
+
+      <div id="errorMessage" class="hidden text-center py-12">
+        <i class="fas fa-exclamation-triangle text-6xl text-red-500 mb-4"></i>
+        <h2 class="text-2xl font-bold mb-2">Сеанс не найден</h2>
+        <p class="text-gray-400 mb-4">
+          Возможно, сеанс был отменен или вы перешли по неверной ссылке
+        </p>
+        <a
+          href="movies.html"
+          class="bg-red-600 hover:bg-red-700 px-6 py-3 rounded-md font-medium"
+        >
+          Вернуться к фильмам
+        </a>
+      </div>
+
+      <div
+        id="confirmModal"
+        class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50"
+      >
+        <div class="bg-gray-800 rounded-lg p-6 w-full max-w-md mx-4">
+          <h3 class="text-lg font-semibold mb-4">Подтверждение бронирования</h3>
+          <div class="mb-4 text-sm text-gray-300">
+            <p>Фильм: <span id="confirmMovie"></span></p>
+            <p>Дата и время: <span id="confirmDateTime"></span></p>
+            <p>Зал: <span id="confirmHall"></span></p>
+            <p>Места: <span id="confirmSeats"></span></p>
+            <p class="font-semibold text-lg mt-2">
+              Итого: <span id="confirmTotal"></span>
+            </p>
+          </div>
+          <div class="flex space-x-3">
+            <button
+              onclick="executeBooking()"
+              class="flex-1 bg-red-600 hover:bg-red-700 px-4 py-2 rounded-md"
+            >
+              Подтвердить
+            </button>
+            <button
+              onclick="closeConfirmModal()"
+              class="flex-1 bg-gray-600 hover:bg-gray-700 px-4 py-2 rounded-md"
+            >
+              Отмена
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      let currentUser = null;
+      let showtimeData = null;
+      let selectedSeats = [];
+      let bookedSeats = [];
+      let ticketPrice = 0;
+
+      document.addEventListener("DOMContentLoaded", function () {
+        checkAuth();
+      });
+
+      async function checkAuth() {
+        try {
+          const response = await fetch("/auth/check");
+          const data = await response.json();
+
+          if (!data.user) {
+            window.location.href = "/login.html";
+            return;
+          }
+
+          currentUser = data.user;
+
+          const userNav = document.getElementById("userNav");
+          userNav.innerHTML = `
+                    <div class="relative group">
+                        <button class="flex items-center space-x-2 text-gray-300 hover:text-white">
+                            <i class="fas fa-user"></i>
+                            <span>${data.user.name}</span>
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </button>
+                        <div class="absolute right-0 mt-2 w-48 bg-gray-800 rounded-md shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10">
+                            <a href="profile.html" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">Профиль</a>
+                            <a href="bookings.html" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">Мои билеты</a>
+                            <a href="#" onclick="logout()" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">Выход</a>
+                        </div>
+                    </div>
+                `;
+
+          loadShowtime();
+        } catch (error) {
+          console.error("Ошибка проверки авторизации:", error);
+          window.location.href = "/login.html";
+        }
+      }
+
+      async function loadShowtime() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const showtimeId = urlParams.get("showtime");
+
+        if (!showtimeId) {
+          showError();
+          return;
+        }
+
+        try {
+          const response = await fetch(`/bookings/api/showtime/${showtimeId}`);
+          const data = await response.json();
+
+          if (response.ok && data.showtime) {
+            showtimeData = data.showtime;
+            bookedSeats = data.bookedSeats || [];
+            ticketPrice = data.showtime.price;
+
+            displayShowtimeInfo();
+            generateSeatMap();
+
+            document.getElementById("loadingMessage").style.display = "none";
+            document
+              .getElementById("bookingContent")
+              .classList.remove("hidden");
+          } else {
+            showError();
+          }
+        } catch (error) {
+          console.error("Ошибка загрузки сеанса:", error);
+          showError();
+        }
+      }
+
+      function displayShowtimeInfo() {
+        document.getElementById("movieTitle").textContent = showtimeData.title;
+        document.getElementById("showDate").textContent = new Date(
+          showtimeData.show_date
+        ).toLocaleDateString("ru-RU");
+        document.getElementById("showTime").textContent =
+          showtimeData.show_time.substring(0, 5);
+        document.getElementById("hallName").textContent = showtimeData.hall;
+        document.getElementById("ticketPrice").textContent = ticketPrice + " ₽";
+        document.getElementById("moviePoster").src =
+          showtimeData.poster_url || "/images/placeholder.jpg";
+        document.getElementById("moviePoster").alt = showtimeData.title;
+
+        document.title = `Бронирование: ${showtimeData.title} - Кинотеатр "Премьера"`;
+      }
+
+      function generateSeatMap() {
+        const seatMap = document.getElementById("seatMap");
+        const totalSeats = showtimeData.total_seats || 100;
+
+        seatMap.innerHTML = "";
+
+        for (let i = 1; i <= totalSeats; i++) {
+          const seat = document.createElement("button");
+          seat.className =
+            "seat w-8 h-8 rounded text-xs font-medium transition-colors";
+          seat.textContent = i;
+          seat.dataset.seatNumber = i;
+
+          if (bookedSeats.includes(i)) {
+            seat.className += " bg-red-600 cursor-not-allowed";
+            seat.disabled = true;
+          } else {
+            seat.className += " bg-gray-600 hover:bg-gray-500";
+            seat.onclick = () => toggleSeat(i);
+          }
+
+          seatMap.appendChild(seat);
+        }
+      }
+
+      function toggleSeat(seatNumber) {
+        const seatElement = document.querySelector(
+          `[data-seat-number="${seatNumber}"]`
+        );
+        const index = selectedSeats.indexOf(seatNumber);
+
+        if (index > -1) {
+          selectedSeats.splice(index, 1);
+          seatElement.className = seatElement.className.replace(
+            "bg-green-600",
+            "bg-gray-600 hover:bg-gray-500"
+          );
+        } else {
+          selectedSeats.push(seatNumber);
+          seatElement.className = seatElement.className.replace(
+            "bg-gray-600 hover:bg-gray-500",
+            "bg-green-600"
+          );
+        }
+
+        updateBookingInfo();
+      }
+
+      function updateBookingInfo() {
+        const selectedCount = selectedSeats.length;
+        const total = selectedCount * ticketPrice;
+
+        document.getElementById("selectedCount").textContent = selectedCount;
+        document.getElementById("selectedSeats").textContent =
+          selectedCount > 0
+            ? `Места: ${selectedSeats.sort((a, b) => a - b).join(", ")}`
+            : "Места не выбраны";
+        document.getElementById("totalPrice").textContent = total + " ₽";
+
+        const bookButton = document.getElementById("bookButton");
+        bookButton.disabled = selectedCount === 0;
+      }
+
+      function confirmBooking() {
+        if (selectedSeats.length === 0) return;
+
+        document.getElementById("confirmMovie").textContent =
+          showtimeData.title;
+        document.getElementById("confirmDateTime").textContent = `${new Date(
+          showtimeData.show_date
+        ).toLocaleDateString("ru-RU")} ${showtimeData.show_time.substring(
+          0,
+          5
+        )}`;
+        document.getElementById("confirmHall").textContent = showtimeData.hall;
+        document.getElementById("confirmSeats").textContent = selectedSeats
+          .sort((a, b) => a - b)
+          .join(", ");
+        document.getElementById("confirmTotal").textContent =
+          selectedSeats.length * ticketPrice + " ₽";
+
+        document.getElementById("confirmModal").classList.remove("hidden");
+        document.getElementById("confirmModal").classList.add("flex");
+      }
+
+      function closeConfirmModal() {
+        document.getElementById("confirmModal").classList.add("hidden");
+        document.getElementById("confirmModal").classList.remove("flex");
+      }
+
+      async function executeBooking() {
+        try {
+          const response = await fetch("/bookings/create", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              showtime_id: showtimeData.id,
+              seats: selectedSeats,
+              total_price: selectedSeats.length * ticketPrice,
+            }),
+          });
+
+          if (response.ok) {
+            closeConfirmModal();
+            alert("Билеты успешно забронированы!");
+            window.location.href = "/bookings.html";
+          } else {
+            const error = await response.text();
+            alert("Ошибка бронирования: " + error);
+          }
+        } catch (error) {
+          console.error("Ошибка бронирования:", error);
+          alert("Ошибка бронирования билетов");
+        }
+      }
+
+      function showError() {
+        document.getElementById("loadingMessage").style.display = "none";
+        document.getElementById("errorMessage").classList.remove("hidden");
+      }
+
+      async function logout() {
+        try {
+          await fetch("/auth/logout");
+          window.location.href = "/login.html";
+        } catch (error) {
+          console.error("Ошибка выхода:", error);
+        }
+      }
+    </script>
+  </body>
+</html>

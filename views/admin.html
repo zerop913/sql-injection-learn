@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Админ-панель - Кинотеатр "Премьера"</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-gray-900 text-white min-h-screen">
+    <nav class="bg-gray-800 border-b border-gray-700">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+          <div class="flex items-center space-x-8">
+            <a href="/" class="text-2xl font-bold text-red-500">
+              <i class="fas fa-film mr-2"></i>Премьера
+            </a>
+            <div class="hidden md:flex space-x-6">
+              <a
+                href="/"
+                class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium"
+                >Главная</a
+              >
+              <a
+                href="movies.html"
+                class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium"
+                >Фильмы</a
+              >
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-4" id="userNav"></div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="mb-8">
+        <h1 class="text-3xl font-bold mb-2">Панель администратора</h1>
+        <p class="text-gray-400">Управление кинотеатром</p>
+      </div>
+
+      <div
+        class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8"
+        id="statsContainer"
+      ></div>
+
+      <div class="bg-gray-800 rounded-lg p-6 mb-8">
+        <h2 class="text-xl font-semibold mb-4">Разделы управления</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <button
+            onclick="showSection('movies')"
+            class="flex items-center p-4 bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors"
+          >
+            <i class="fas fa-film text-red-500 text-2xl mr-3"></i>
+            <div class="text-left">
+              <h3 class="font-semibold">Фильмы</h3>
+              <p class="text-sm text-gray-400">Управление репертуаром</p>
+            </div>
+          </button>
+          <button
+            onclick="showSection('users')"
+            class="flex items-center p-4 bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors"
+          >
+            <i class="fas fa-users text-blue-500 text-2xl mr-3"></i>
+            <div class="text-left">
+              <h3 class="font-semibold">Пользователи</h3>
+              <p class="text-sm text-gray-400">Управление аккаунтами</p>
+            </div>
+          </button>
+          <button
+            onclick="showSection('bookings')"
+            class="flex items-center p-4 bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors"
+          >
+            <i class="fas fa-ticket-alt text-green-500 text-2xl mr-3"></i>
+            <div class="text-left">
+              <h3 class="font-semibold">Бронирования</h3>
+              <p class="text-sm text-gray-400">Управление билетами</p>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div id="moviesSection" class="section hidden">
+        <div class="bg-gray-800 rounded-lg p-6">
+          <div class="flex justify-between items-center mb-6">
+            <h2 class="text-xl font-semibold">Управление фильмами</h2>
+            <button
+              onclick="showMovieForm()"
+              class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-md text-sm font-medium"
+            >
+              <i class="fas fa-plus mr-2"></i>Добавить фильм
+            </button>
+          </div>
+          <div id="moviesList"></div>
+        </div>
+      </div>
+
+      <div id="usersSection" class="section hidden">
+        <div class="bg-gray-800 rounded-lg p-6">
+          <div class="flex justify-between items-center mb-6">
+            <h2 class="text-xl font-semibold">Управление пользователями</h2>
+            <div class="flex space-x-2">
+              <input
+                type="text"
+                id="userSearch"
+                placeholder="Поиск пользователей..."
+                class="px-3 py-2 border border-gray-600 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-red-500 focus:border-red-500"
+              />
+              <button
+                onclick="searchUsers()"
+                class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-md text-sm font-medium"
+              >
+                Найти
+              </button>
+            </div>
+          </div>
+          <div id="usersList"></div>
+        </div>
+      </div>
+
+      <div id="bookingsSection" class="section hidden">
+        <div class="bg-gray-800 rounded-lg p-6">
+          <h2 class="text-xl font-semibold mb-6">Последние бронирования</h2>
+          <div id="bookingsList"></div>
+        </div>
+      </div>
+
+      <div
+        id="movieModal"
+        class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50"
+      >
+        <div class="bg-gray-800 rounded-lg p-6 w-full max-w-2xl mx-4">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-semibold" id="modalTitle">
+              Добавить фильм
+            </h3>
+            <button
+              onclick="closeMovieModal()"
+              class="text-gray-400 hover:text-white"
+            >
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <form id="movieForm" onsubmit="saveMovie(event)">
+            <input type="hidden" id="movieId" />
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-2">Название</label>
+                <input
+                  type="text"
+                  id="movieTitle"
+                  required
+                  class="w-full px-3 py-2 border border-gray-600 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-red-500 focus:border-red-500"
+                />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-2">Жанр</label>
+                <input
+                  type="text"
+                  id="movieGenre"
+                  required
+                  class="w-full px-3 py-2 border border-gray-600 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-red-500 focus:border-red-500"
+                />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-2"
+                  >Продолжительность (мин)</label
+                >
+                <input
+                  type="number"
+                  id="movieDuration"
+                  required
+                  class="w-full px-3 py-2 border border-gray-600 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-red-500 focus:border-red-500"
+                />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-2">Цена</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  id="moviePrice"
+                  required
+                  class="w-full px-3 py-2 border border-gray-600 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-red-500 focus:border-red-500"
+                />
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-sm font-medium mb-2">Описание</label>
+                <textarea
+                  id="movieDescription"
+                  rows="3"
+                  class="w-full px-3 py-2 border border-gray-600 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-red-500 focus:border-red-500"
+                ></textarea>
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-2">Режиссер</label>
+                <input
+                  type="text"
+                  id="movieDirector"
+                  class="w-full px-3 py-2 border border-gray-600 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-red-500 focus:border-red-500"
+                />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-2">Актеры</label>
+                <input
+                  type="text"
+                  id="movieActors"
+                  class="w-full px-3 py-2 border border-gray-600 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-red-500 focus:border-red-500"
+                />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-2"
+                  >URL постера</label
+                >
+                <input
+                  type="url"
+                  id="moviePoster"
+                  class="w-full px-3 py-2 border border-gray-600 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-red-500 focus:border-red-500"
+                />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-2"
+                  >Дата выхода</label
+                >
+                <input
+                  type="date"
+                  id="movieReleaseDate"
+                  class="w-full px-3 py-2 border border-gray-600 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-red-500 focus:border-red-500"
+                />
+              </div>
+              <div class="md:col-span-2">
+                <label class="flex items-center">
+                  <input type="checkbox" id="movieFeatured" class="mr-2" />
+                  <span class="text-sm">Рекомендуемый фильм</span>
+                </label>
+              </div>
+            </div>
+            <div class="flex justify-end space-x-2 mt-6">
+              <button
+                type="button"
+                onclick="closeMovieModal()"
+                class="px-4 py-2 border border-gray-600 text-gray-300 rounded-md hover:bg-gray-700"
+              >
+                Отмена
+              </button>
+              <button
+                type="submit"
+                class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-md text-white"
+              >
+                Сохранить
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let currentUser = null;
+
+      document.addEventListener("DOMContentLoaded", function () {
+        checkAuth();
+        loadDashboard();
+        showSection("movies");
+      });
+
+      async function checkAuth() {
+        try {
+          const response = await fetch("/auth/check");
+          const data = await response.json();
+
+          if (!data.user || data.user.role !== "admin") {
+            window.location.href = "/login.html";
+            return;
+          }
+
+          currentUser = data.user;
+
+          const userNav = document.getElementById("userNav");
+          userNav.innerHTML = `
+                    <div class="relative group">
+                        <button class="flex items-center space-x-2 text-gray-300 hover:text-white">
+                            <i class="fas fa-user"></i>
+                            <span>${data.user.name}</span>
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </button>
+                        <div class="absolute right-0 mt-2 w-48 bg-gray-800 rounded-md shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10">
+                            <a href="/" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">На сайт</a>
+                            <a href="#" onclick="logout()" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">Выход</a>
+                        </div>
+                    </div>
+                `;
+        } catch (error) {
+          console.error("Ошибка проверки авторизации:", error);
+          window.location.href = "/login.html";
+        }
+      }
+
+      async function loadDashboard() {
+        try {
+          const response = await fetch("/admin/api/dashboard");
+          const data = await response.json();
+
+          displayStats(data.stats);
+          displayRecentBookings(data.recentBookings);
+        } catch (error) {
+          console.error("Ошибка загрузки dashboard:", error);
+        }
+      }
+
+      function displayStats(stats) {
+        const container = document.getElementById("statsContainer");
+        container.innerHTML = `
+                <div class="bg-gray-800 rounded-lg p-6">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-full bg-blue-500 bg-opacity-20">
+                            <i class="fas fa-users text-blue-500 text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-400">Пользователи</p>
+                            <p class="text-2xl font-semibold">${
+                              stats.total_users || 0
+                            }</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-800 rounded-lg p-6">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-full bg-red-500 bg-opacity-20">
+                            <i class="fas fa-film text-red-500 text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-400">Фильмы</p>
+                            <p class="text-2xl font-semibold">${
+                              stats.total_movies || 0
+                            }</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-800 rounded-lg p-6">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-full bg-green-500 bg-opacity-20">
+                            <i class="fas fa-ticket-alt text-green-500 text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-400">Бронирования</p>
+                            <p class="text-2xl font-semibold">${
+                              stats.total_bookings || 0
+                            }</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-800 rounded-lg p-6">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-full bg-yellow-500 bg-opacity-20">
+                            <i class="fas fa-ruble-sign text-yellow-500 text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-400">Выручка</p>
+                            <p class="text-2xl font-semibold">${
+                              stats.total_revenue || 0
+                            } ₽</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+      }
+
+      function displayRecentBookings(bookings) {
+        console.log("Recent bookings:", bookings);
+      }
+
+      function showSection(section) {
+        document
+          .querySelectorAll(".section")
+          .forEach((el) => el.classList.add("hidden"));
+
+        document.getElementById(section + "Section").classList.remove("hidden");
+
+        if (section === "movies") {
+          loadMovies();
+        } else if (section === "users") {
+          loadUsers();
+        } else if (section === "bookings") {
+          loadBookings();
+        }
+      }
+
+      async function loadMovies() {
+        try {
+          const response = await fetch("/admin/api/movies");
+          const data = await response.json();
+
+          const container = document.getElementById("moviesList");
+          if (data.movies && data.movies.length > 0) {
+            container.innerHTML = `
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="border-b border-gray-700">
+                                        <th class="text-left py-2">Название</th>
+                                        <th class="text-left py-2">Жанр</th>
+                                        <th class="text-left py-2">Цена</th>
+                                        <th class="text-left py-2">Рекомендуемый</th>
+                                        <th class="text-left py-2">Действия</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${data.movies
+                                      .map(
+                                        (movie) => `
+                                        <tr class="border-b border-gray-700">
+                                            <td class="py-2">${movie.title}</td>
+                                            <td class="py-2">${movie.genre}</td>
+                                            <td class="py-2">${
+                                              movie.price
+                                            } ₽</td>
+                                            <td class="py-2">${
+                                              movie.featured ? "Да" : "Нет"
+                                            }</td>
+                                            <td class="py-2">
+                                                <button onclick="editMovie('${
+                                                  movie.id
+                                                }')" class="text-blue-400 hover:text-blue-300 mr-2">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button onclick="deleteMovie('${
+                                                  movie.id
+                                                }')" class="text-red-400 hover:text-red-300">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    `
+                                      )
+                                      .join("")}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+          } else {
+            container.innerHTML =
+              '<p class="text-gray-400 text-center py-8">Фильмы не найдены</p>';
+          }
+        } catch (error) {
+          console.error("Ошибка загрузки фильмов:", error);
+        }
+      }
+
+      async function loadUsers() {
+        try {
+          const response = await fetch("/admin/api/users");
+          const data = await response.json();
+
+          const container = document.getElementById("usersList");
+          if (data.users && data.users.length > 0) {
+            container.innerHTML = `
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="border-b border-gray-700">
+                                        <th class="text-left py-2">Имя</th>
+                                        <th class="text-left py-2">Email</th>
+                                        <th class="text-left py-2">Роль</th>
+                                        <th class="text-left py-2">Дата регистрации</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${data.users
+                                      .map(
+                                        (user) => `
+                                        <tr class="border-b border-gray-700">
+                                            <td class="py-2">${user.name}</td>
+                                            <td class="py-2">${user.email}</td>
+                                            <td class="py-2">
+                                                <span class="px-2 py-1 rounded text-xs ${
+                                                  user.role === "admin"
+                                                    ? "bg-red-600"
+                                                    : "bg-blue-600"
+                                                }">${user.role}</span>
+                                            </td>
+                                            <td class="py-2">${new Date(
+                                              user.created_at
+                                            ).toLocaleDateString("ru-RU")}</td>
+                                        </tr>
+                                    `
+                                      )
+                                      .join("")}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+          } else {
+            container.innerHTML =
+              '<p class="text-gray-400 text-center py-8">Пользователи не найдены</p>';
+          }
+        } catch (error) {
+          console.error("Ошибка загрузки пользователей:", error);
+        }
+      }
+
+      async function loadBookings() {
+        const container = document.getElementById("bookingsList");
+        container.innerHTML =
+          '<p class="text-gray-400 text-center py-8">Функция в разработке</p>';
+      }
+
+      async function editMovie(movieId) {
+        showMovieForm(movieId);
+      }
+
+      async function deleteMovie(movieId) {
+        if (confirm("Вы уверены, что хотите удалить этот фильм?")) {
+          try {
+            const response = await fetch(`/admin/api/movies/${movieId}`, {
+              method: "DELETE",
+            });
+
+            if (response.ok) {
+              loadMovies();
+            } else {
+              alert("Ошибка удаления фильма");
+            }
+          } catch (error) {
+            console.error("Ошибка удаления фильма:", error);
+            alert("Ошибка удаления фильма");
+          }
+        }
+      }
+
+      async function searchUsers() {
+        const search = document.getElementById("userSearch").value;
+        try {
+          const response = await fetch(
+            `/admin/api/users?search=${encodeURIComponent(search)}`
+          );
+          const data = await response.json();
+
+          const container = document.getElementById("usersList");
+          if (data.users && data.users.length > 0) {
+            container.innerHTML = `
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="border-b border-gray-700">
+                                        <th class="text-left py-2">Имя</th>
+                                        <th class="text-left py-2">Email</th>
+                                        <th class="text-left py-2">Роль</th>
+                                        <th class="text-left py-2">Дата регистрации</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${data.users
+                                      .map(
+                                        (user) => `
+                                        <tr class="border-b border-gray-700">
+                                            <td class="py-2">${user.name}</td>
+                                            <td class="py-2">${user.email}</td>
+                                            <td class="py-2">
+                                                <span class="px-2 py-1 rounded text-xs ${
+                                                  user.role === "admin"
+                                                    ? "bg-red-600"
+                                                    : "bg-blue-600"
+                                                }">${user.role}</span>
+                                            </td>
+                                            <td class="py-2">${new Date(
+                                              user.created_at
+                                            ).toLocaleDateString("ru-RU")}</td>
+                                        </tr>
+                                    `
+                                      )
+                                      .join("")}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+          } else {
+            container.innerHTML =
+              '<p class="text-gray-400 text-center py-8">Пользователи не найдены</p>';
+          }
+        } catch (error) {
+          console.error("Ошибка поиска пользователей:", error);
+        }
+      }
+
+      function showMovieForm(movieId = null) {
+        document.getElementById("movieModal").classList.remove("hidden");
+        document.getElementById("movieModal").classList.add("flex");
+
+        if (movieId) {
+          document.getElementById("modalTitle").textContent =
+            "Редактировать фильм";
+        } else {
+          document.getElementById("modalTitle").textContent = "Добавить фильм";
+          document.getElementById("movieForm").reset();
+        }
+      }
+
+      function closeMovieModal() {
+        document.getElementById("movieModal").classList.add("hidden");
+        document.getElementById("movieModal").classList.remove("flex");
+      }
+
+      async function saveMovie(event) {
+        event.preventDefault();
+
+        const formData = new FormData(document.getElementById("movieForm"));
+        const movieData = {
+          title: document.getElementById("movieTitle").value,
+          description: document.getElementById("movieDescription").value,
+          genre: document.getElementById("movieGenre").value,
+          duration: document.getElementById("movieDuration").value,
+          director: document.getElementById("movieDirector").value,
+          actors: document.getElementById("movieActors").value,
+          price: document.getElementById("moviePrice").value,
+          poster_url: document.getElementById("moviePoster").value,
+          release_date: document.getElementById("movieReleaseDate").value,
+          featured: document.getElementById("movieFeatured").checked,
+        };
+
+        try {
+          const response = await fetch("/admin/api/movies", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(movieData),
+          });
+
+          if (response.ok) {
+            closeMovieModal();
+            loadMovies();
+          } else {
+            alert("Ошибка сохранения фильма");
+          }
+        } catch (error) {
+          console.error("Ошибка сохранения фильма:", error);
+          alert("Ошибка сохранения фильма");
+        }
+      }
+
+      async function logout() {
+        try {
+          await fetch("/auth/logout");
+          window.location.href = "/login.html";
+        } catch (error) {
+          console.error("Ошибка выхода:", error);
+        }
+      }
+    </script>
+  </body>
+</html>

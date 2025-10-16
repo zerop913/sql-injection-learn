@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Мои билеты - Кинотеатр "Премьера"</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-gray-900 text-white min-h-screen">
+    <nav class="bg-gray-800 border-b border-gray-700">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+          <div class="flex items-center space-x-8">
+            <a href="/" class="text-2xl font-bold text-red-500">
+              <i class="fas fa-film mr-2"></i>Премьера
+            </a>
+            <div class="hidden md:flex space-x-6">
+              <a
+                href="/"
+                class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium"
+                >Главная</a
+              >
+              <a
+                href="movies.html"
+                class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium"
+                >Фильмы</a
+              >
+              <a
+                href="bookings.html"
+                class="text-white bg-red-600 px-3 py-2 rounded-md text-sm font-medium"
+                >Мои билеты</a
+              >
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-4" id="userNav"></div>
+        </div>
+      </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="mb-8">
+        <h1 class="text-3xl font-bold">Мои билеты</h1>
+        <p class="text-gray-400 mt-2">История ваших бронирований</p>
+      </div>
+
+      <div class="bg-gray-800 rounded-lg p-6 mb-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <input
+              type="text"
+              id="searchQuery"
+              placeholder="Поиск по названию фильма..."
+              class="w-full bg-gray-700 border border-gray-600 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-red-500"
+            />
+          </div>
+          <div>
+            <select
+              id="statusFilter"
+              class="w-full bg-gray-700 border border-gray-600 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-red-500"
+            >
+              <option value="">Все статусы</option>
+              <option value="confirmed">Подтверждено</option>
+              <option value="cancelled">Отменено</option>
+              <option value="expired">Просрочено</option>
+            </select>
+          </div>
+          <div>
+            <input
+              type="date"
+              id="dateFilter"
+              class="w-full bg-gray-700 border border-gray-600 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-red-500"
+            />
+          </div>
+        </div>
+        <div class="mt-4">
+          <button
+            onclick="searchBookings()"
+            class="bg-red-600 hover:bg-red-700 px-6 py-2 rounded-md font-medium mr-4"
+          >
+            <i class="fas fa-search mr-2"></i>Найти
+          </button>
+          <button
+            onclick="clearFilters()"
+            class="bg-gray-600 hover:bg-gray-700 px-6 py-2 rounded-md font-medium"
+          >
+            <i class="fas fa-times mr-2"></i>Очистить
+          </button>
+        </div>
+      </div>
+
+      <div id="loadingMessage" class="text-center py-12">
+        <div
+          class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-red-500"
+        ></div>
+        <p class="mt-2 text-gray-400">Загрузка билетов...</p>
+      </div>
+
+      <div id="bookingsList" class="hidden space-y-6"></div>
+
+      <div id="emptyMessage" class="hidden text-center py-12">
+        <i class="fas fa-ticket-alt text-6xl text-gray-600 mb-4"></i>
+        <h2 class="text-xl font-semibold mb-2">У вас пока нет билетов</h2>
+        <p class="text-gray-400 mb-6">
+          Забронируйте билеты на интересные фильмы
+        </p>
+        <a
+          href="movies.html"
+          class="bg-red-600 hover:bg-red-700 px-6 py-3 rounded-md font-medium"
+        >
+          Посмотреть фильмы
+        </a>
+      </div>
+
+      <div id="errorMessage" class="hidden text-center py-12">
+        <i class="fas fa-exclamation-triangle text-6xl text-red-500 mb-4"></i>
+        <h2 class="text-xl font-semibold mb-2">Ошибка загрузки</h2>
+        <p class="text-gray-400 mb-6">Не удалось загрузить список билетов</p>
+        <button
+          onclick="loadBookings()"
+          class="bg-red-600 hover:bg-red-700 px-6 py-3 rounded-md font-medium"
+        >
+          Повторить попытку
+        </button>
+      </div>
+
+      <div
+        id="cancelModal"
+        class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50"
+      >
+        <div class="bg-gray-800 rounded-lg p-6 w-full max-w-md mx-4">
+          <h3 class="text-lg font-semibold mb-4">Отмена бронирования</h3>
+          <p class="text-gray-300 mb-6">
+            Вы уверены, что хотите отменить бронирование? Это действие
+            необратимо.
+          </p>
+          <div class="flex space-x-3">
+            <button
+              id="confirmCancelButton"
+              class="flex-1 bg-red-600 hover:bg-red-700 px-4 py-2 rounded-md"
+            >
+              Отменить бронирование
+            </button>
+            <button
+              onclick="closeCancelModal()"
+              class="flex-1 bg-gray-600 hover:bg-gray-700 px-4 py-2 rounded-md"
+            >
+              Не отменять
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      let currentUser = null;
+      let currentBookings = [];
+      let cancelBookingId = null;
+
+      document.addEventListener("DOMContentLoaded", function () {
+        checkAuth();
+      });
+
+      async function checkAuth() {
+        try {
+          const response = await fetch("/auth/check");
+          const data = await response.json();
+
+          if (!data.user) {
+            window.location.href = "/login.html";
+            return;
+          }
+
+          currentUser = data.user;
+
+          const userNav = document.getElementById("userNav");
+          userNav.innerHTML = `
+                    <div class="relative group">
+                        <button class="flex items-center space-x-2 text-gray-300 hover:text-white">
+                            <i class="fas fa-user"></i>
+                            <span>${data.user.name}</span>
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </button>
+                        <div class="absolute right-0 mt-2 w-48 bg-gray-800 rounded-md shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10">
+                            <a href="profile.html" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">Профиль</a>
+                            <a href="bookings.html" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 bg-red-600">Мои билеты</a>
+                            <a href="#" onclick="logout()" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">Выход</a>
+                        </div>
+                    </div>
+                `;
+
+          loadBookings();
+        } catch (error) {
+          console.error("Ошибка проверки авторизации:", error);
+          window.location.href = "/login.html";
+        }
+      }
+
+      async function loadBookings() {
+        showLoading();
+
+        try {
+          const response = await fetch("/bookings/my");
+          const data = await response.json();
+
+          if (response.ok) {
+            currentBookings = data.bookings || [];
+            displayBookings(currentBookings);
+          } else {
+            showError();
+          }
+        } catch (error) {
+          console.error("Ошибка загрузки билетов:", error);
+          showError();
+        }
+      }
+
+      async function searchBookings() {
+        const query = document.getElementById("searchQuery").value;
+        const status = document.getElementById("statusFilter").value;
+        const date = document.getElementById("dateFilter").value;
+
+        showLoading();
+
+        try {
+          const params = new URLSearchParams();
+          if (query) params.append("search", query);
+          if (status) params.append("status", status);
+          if (date) params.append("date", date);
+
+          const response = await fetch(`/bookings/search?${params.toString()}`);
+          const data = await response.json();
+
+          if (response.ok) {
+            currentBookings = data.bookings || [];
+            displayBookings(currentBookings);
+          } else {
+            showError();
+          }
+        } catch (error) {
+          console.error("Ошибка поиска билетов:", error);
+          showError();
+        }
+      }
+
+      function clearFilters() {
+        document.getElementById("searchQuery").value = "";
+        document.getElementById("statusFilter").value = "";
+        document.getElementById("dateFilter").value = "";
+        loadBookings();
+      }
+
+      function displayBookings(bookings) {
+        hideAll();
+
+        if (bookings.length === 0) {
+          document.getElementById("emptyMessage").classList.remove("hidden");
+          return;
+        }
+
+        const bookingsList = document.getElementById("bookingsList");
+        bookingsList.innerHTML = "";
+
+        bookings.forEach((booking) => {
+          const bookingCard = createBookingCard(booking);
+          bookingsList.appendChild(bookingCard);
+        });
+
+        bookingsList.classList.remove("hidden");
+      }
+
+      function createBookingCard(booking) {
+        const card = document.createElement("div");
+        card.className = "bg-gray-800 rounded-lg p-6 border border-gray-700";
+
+        const statusClass = getStatusClass(booking.status);
+        const statusText = getStatusText(booking.status);
+        const canCancel =
+          booking.status === "confirmed" &&
+          new Date(booking.show_date + "T" + booking.show_time) > new Date();
+
+        card.innerHTML = `
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-center space-x-4">
+                        <img src="${
+                          booking.poster_url || "/images/placeholder.jpg"
+                        }" alt="${booking.title}" 
+                             class="w-16 h-20 object-cover rounded">
+                        <div>
+                            <h3 class="text-xl font-semibold">${
+                              booking.title
+                            }</h3>
+                            <div class="text-gray-400 space-y-1 text-sm">
+                                <p><i class="fas fa-calendar mr-2"></i>${new Date(
+                                  booking.show_date
+                                ).toLocaleDateString("ru-RU")}</p>
+                                <p><i class="fas fa-clock mr-2"></i>${booking.show_time.substring(
+                                  0,
+                                  5
+                                )}</p>
+                                <p><i class="fas fa-door-open mr-2"></i>${
+                                  booking.hall
+                                }</p>
+                                <p><i class="fas fa-ticket-alt mr-2"></i>Места: ${
+                                  booking.seats
+                                }</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="inline-block px-3 py-1 rounded-full text-xs font-medium ${statusClass}">
+                            ${statusText}
+                        </span>
+                        <p class="text-sm text-gray-400 mt-2">Забронировано</p>
+                        <p class="text-xs text-gray-500">${new Date(
+                          booking.created_at
+                        ).toLocaleDateString("ru-RU")}</p>
+                    </div>
+                </div>
+                
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-gray-400">Итого заплачено:</p>
+                        <p class="text-2xl font-bold text-red-500">${
+                          booking.total_price
+                        } ₽</p>
+                    </div>
+                    <div class="space-x-3">
+                        <button onclick="viewTicket('${booking.id}')" 
+                                class="bg-gray-600 hover:bg-gray-700 px-4 py-2 rounded-md text-sm">
+                            <i class="fas fa-eye mr-2"></i>Посмотреть
+                        </button>
+                        ${
+                          canCancel
+                            ? `
+                            <button onclick="cancelBooking('${booking.id}')" 
+                                    class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-md text-sm">
+                                <i class="fas fa-times mr-2"></i>Отменить
+                            </button>
+                        `
+                            : ""
+                        }
+                    </div>
+                </div>
+            `;
+
+        return card;
+      }
+
+      function getStatusClass(status) {
+        switch (status) {
+          case "confirmed":
+            return "bg-green-600 text-white";
+          case "cancelled":
+            return "bg-red-600 text-white";
+          case "expired":
+            return "bg-gray-600 text-white";
+          default:
+            return "bg-blue-600 text-white";
+        }
+      }
+
+      function getStatusText(status) {
+        switch (status) {
+          case "confirmed":
+            return "Подтверждено";
+          case "cancelled":
+            return "Отменено";
+          case "expired":
+            return "Просрочено";
+          default:
+            return "Неизвестно";
+        }
+      }
+
+      function viewTicket(bookingId) {
+        window.open(`/ticket.html?id=${bookingId}`, "_blank");
+      }
+
+      function cancelBooking(bookingId) {
+        cancelBookingId = bookingId;
+        document.getElementById("cancelModal").classList.remove("hidden");
+        document.getElementById("cancelModal").classList.add("flex");
+
+        document.getElementById("confirmCancelButton").onclick = () =>
+          confirmCancel();
+      }
+
+      function closeCancelModal() {
+        document.getElementById("cancelModal").classList.add("hidden");
+        document.getElementById("cancelModal").classList.remove("flex");
+        cancelBookingId = null;
+      }
+
+      async function confirmCancel() {
+        if (!cancelBookingId) return;
+
+        try {
+          const response = await fetch(`/bookings/cancel/${cancelBookingId}`, {
+            method: "POST",
+          });
+
+          if (response.ok) {
+            closeCancelModal();
+            alert("Бронирование отменено");
+            loadBookings();
+          } else {
+            const error = await response.text();
+            alert("Ошибка отмены: " + error);
+          }
+        } catch (error) {
+          console.error("Ошибка отмены бронирования:", error);
+          alert("Ошибка отмены бронирования");
+        }
+      }
+
+      function showLoading() {
+        hideAll();
+        document.getElementById("loadingMessage").style.display = "block";
+      }
+
+      function showError() {
+        hideAll();
+        document.getElementById("errorMessage").classList.remove("hidden");
+      }
+
+      function hideAll() {
+        document.getElementById("loadingMessage").style.display = "none";
+        document.getElementById("bookingsList").classList.add("hidden");
+        document.getElementById("emptyMessage").classList.add("hidden");
+        document.getElementById("errorMessage").classList.add("hidden");
+      }
+
+      async function logout() {
+        try {
+          await fetch("/auth/logout");
+          window.location.href = "/login.html";
+        } catch (error) {
+          console.error("Ошибка выхода:", error);
+        }
+      }
+    </script>
+  </body>
+</html>

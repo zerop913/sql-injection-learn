@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Билет - Кинотеатр "Премьера"</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      @media print {
+        body * {
+          visibility: hidden;
+        }
+        .ticket-print,
+        .ticket-print * {
+          visibility: visible;
+        }
+        .ticket-print {
+          position: absolute;
+          left: 0;
+          top: 0;
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-gray-900 text-white min-h-screen">
+    <nav class="bg-gray-800 border-b border-gray-700 print:hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+          <div class="flex items-center space-x-8">
+            <a href="/" class="text-2xl font-bold text-red-500">
+              <i class="fas fa-film mr-2"></i>Премьера
+            </a>
+            <div class="hidden md:flex space-x-6">
+              <a
+                href="/"
+                class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium"
+                >Главная</a
+              >
+              <a
+                href="movies.html"
+                class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium"
+                >Фильмы</a
+              >
+              <a
+                href="bookings.html"
+                class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium"
+                >Мои билеты</a
+              >
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-4" id="userNav"></div>
+        </div>
+      </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div id="loadingMessage" class="text-center py-12">
+        <div
+          class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-red-500"
+        ></div>
+        <p class="mt-2 text-gray-400">Загрузка билета...</p>
+      </div>
+
+      <div id="ticketContent" class="hidden">
+        <div class="mb-6 print:hidden">
+          <div class="flex items-center justify-between">
+            <a
+              href="bookings.html"
+              class="text-red-500 hover:text-red-400 text-sm"
+            >
+              <i class="fas fa-arrow-left mr-1"></i>Назад к билетам
+            </a>
+            <div class="space-x-3">
+              <button
+                onclick="window.print()"
+                class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-md text-sm"
+              >
+                <i class="fas fa-print mr-2"></i>Печать
+              </button>
+              <button
+                onclick="downloadPDF()"
+                class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded-md text-sm"
+              >
+                <i class="fas fa-download mr-2"></i>Скачать PDF
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="ticket-print bg-white text-black rounded-lg overflow-hidden shadow-2xl"
+        >
+          <div class="bg-gradient-to-r from-red-600 to-red-800 text-white p-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <h1 class="text-2xl font-bold">Кинотеатр "Премьера"</h1>
+                <p class="text-red-100">Электронный билет</p>
+              </div>
+              <div class="text-right">
+                <div
+                  class="text-3xl font-mono font-bold"
+                  id="ticketNumber"
+                ></div>
+                <div class="text-sm text-red-100">№ билета</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-6 border-b border-gray-200">
+            <div class="flex items-start space-x-6">
+              <img
+                id="moviePoster"
+                src=""
+                alt=""
+                class="w-24 h-32 object-cover rounded-lg shadow-md"
+              />
+              <div class="flex-1">
+                <h2
+                  id="movieTitle"
+                  class="text-2xl font-bold text-gray-900 mb-2"
+                ></h2>
+                <div
+                  class="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-700"
+                >
+                  <div>
+                    <p class="flex items-center mb-2">
+                      <i class="fas fa-calendar text-red-600 mr-2"></i>
+                      <span class="font-medium">Дата:</span>
+                      <span id="showDate" class="ml-2"></span>
+                    </p>
+                    <p class="flex items-center mb-2">
+                      <i class="fas fa-clock text-red-600 mr-2"></i>
+                      <span class="font-medium">Время:</span>
+                      <span id="showTime" class="ml-2"></span>
+                    </p>
+                  </div>
+                  <div>
+                    <p class="flex items-center mb-2">
+                      <i class="fas fa-door-open text-red-600 mr-2"></i>
+                      <span class="font-medium">Зал:</span>
+                      <span id="hallName" class="ml-2"></span>
+                    </p>
+                    <p class="flex items-center mb-2">
+                      <i class="fas fa-couch text-red-600 mr-2"></i>
+                      <span class="font-medium">Места:</span>
+                      <span
+                        id="seatNumbers"
+                        class="ml-2 font-bold text-lg"
+                      ></span>
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-6 border-b border-gray-200">
+            <h3 class="text-lg font-semibold text-gray-900 mb-3">
+              Информация о владельце билета
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-700">
+              <p>
+                <span class="font-medium">Имя:</span>
+                <span id="userName" class="ml-2"></span>
+              </p>
+              <p>
+                <span class="font-medium">Email:</span>
+                <span id="userEmail" class="ml-2"></span>
+              </p>
+            </div>
+          </div>
+
+          <div class="p-6 border-b border-gray-200">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">
+                  Стоимость билета
+                </h3>
+                <div
+                  class="text-3xl font-bold text-red-600"
+                  id="totalPrice"
+                ></div>
+              </div>
+              <div class="text-right">
+                <div class="text-sm font-medium text-gray-700 mb-2">Статус</div>
+                <span
+                  id="ticketStatus"
+                  class="inline-block px-4 py-2 rounded-full text-white font-medium"
+                ></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-6 text-center bg-gray-50">
+            <div class="inline-block">
+              <div
+                class="w-32 h-32 bg-black mx-auto mb-3 flex items-center justify-center text-white text-xs"
+              >
+                QR КОД
+              </div>
+              <p class="text-sm text-gray-600">Покажите этот код на входе</p>
+            </div>
+          </div>
+
+          <div class="p-4 bg-gray-100 text-center text-sm text-gray-600">
+            <p>Билет действителен только на указанный сеанс</p>
+            <p class="mt-1">
+              Возврат билета возможен не позднее чем за 2 часа до начала сеанса
+            </p>
+            <p class="mt-2 text-xs">
+              Дата выдачи: <span id="bookingDate"></span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div id="errorMessage" class="hidden text-center py-12">
+        <i class="fas fa-exclamation-triangle text-6xl text-red-500 mb-4"></i>
+        <h2 class="text-2xl font-bold mb-2">Билет не найден</h2>
+        <p class="text-gray-400 mb-4">
+          Возможно, билет был отменен или вы перешли по неверной ссылке
+        </p>
+        <a
+          href="bookings.html"
+          class="bg-red-600 hover:bg-red-700 px-6 py-3 rounded-md font-medium"
+        >
+          Вернуться к билетам
+        </a>
+      </div>
+    </main>
+
+    <script>
+      let currentUser = null;
+      let ticketData = null;
+
+      document.addEventListener("DOMContentLoaded", function () {
+        checkAuth();
+      });
+
+      async function checkAuth() {
+        try {
+          const response = await fetch("/auth/check");
+          const data = await response.json();
+
+          if (!data.user) {
+            window.location.href = "/login.html";
+            return;
+          }
+
+          currentUser = data.user;
+
+          const userNav = document.getElementById("userNav");
+          userNav.innerHTML = `
+                    <div class="relative group">
+                        <button class="flex items-center space-x-2 text-gray-300 hover:text-white">
+                            <i class="fas fa-user"></i>
+                            <span>${data.user.name}</span>
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </button>
+                        <div class="absolute right-0 mt-2 w-48 bg-gray-800 rounded-md shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10">
+                            <a href="profile.html" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">Профиль</a>
+                            <a href="bookings.html" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">Мои билеты</a>
+                            <a href="#" onclick="logout()" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">Выход</a>
+                        </div>
+                    </div>
+                `;
+
+          loadTicket();
+        } catch (error) {
+          console.error("Ошибка проверки авторизации:", error);
+          window.location.href = "/login.html";
+        }
+      }
+
+      async function loadTicket() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const ticketId = urlParams.get("id");
+
+        if (!ticketId) {
+          showError();
+          return;
+        }
+
+        try {
+          const response = await fetch(`/bookings/ticket/${ticketId}`);
+
+          if (response.ok) {
+            const data = await response.json();
+            ticketData = data.ticket;
+            displayTicket();
+          } else {
+            showError();
+          }
+        } catch (error) {
+          console.error("Ошибка загрузки билета:", error);
+          showError();
+        }
+      }
+
+      function displayTicket() {
+        document.getElementById("ticketNumber").textContent = ticketData.id
+          .substring(0, 8)
+          .toUpperCase();
+        document.getElementById("movieTitle").textContent = ticketData.title;
+        document.getElementById("showDate").textContent = new Date(
+          ticketData.show_date
+        ).toLocaleDateString("ru-RU");
+        document.getElementById("showTime").textContent =
+          ticketData.show_time.substring(0, 5);
+        document.getElementById("hallName").textContent = ticketData.hall;
+        document.getElementById("seatNumbers").textContent = ticketData.seats;
+        document.getElementById("totalPrice").textContent =
+          ticketData.total_price + " ₽";
+        document.getElementById("userName").textContent = ticketData.user_name;
+        document.getElementById("userEmail").textContent =
+          ticketData.user_email;
+        document.getElementById("bookingDate").textContent = new Date(
+          ticketData.created_at
+        ).toLocaleDateString("ru-RU");
+
+        document.getElementById("moviePoster").src =
+          ticketData.poster_url || "/images/placeholder.jpg";
+        document.getElementById("moviePoster").alt = ticketData.title;
+
+        const statusElement = document.getElementById("ticketStatus");
+        const statusClass = getStatusClass(ticketData.status);
+        const statusText = getStatusText(ticketData.status);
+
+        statusElement.className = `inline-block px-4 py-2 rounded-full text-white font-medium ${statusClass}`;
+        statusElement.textContent = statusText;
+
+        document.title = `Билет на "${ticketData.title}" - Кинотеатр "Премьера"`;
+
+        document.getElementById("loadingMessage").style.display = "none";
+        document.getElementById("ticketContent").classList.remove("hidden");
+      }
+
+      function getStatusClass(status) {
+        switch (status) {
+          case "confirmed":
+            return "bg-green-600";
+          case "cancelled":
+            return "bg-red-600";
+          case "expired":
+            return "bg-gray-600";
+          default:
+            return "bg-blue-600";
+        }
+      }
+
+      function getStatusText(status) {
+        switch (status) {
+          case "confirmed":
+            return "Подтверждено";
+          case "cancelled":
+            return "Отменено";
+          case "expired":
+            return "Просрочено";
+          default:
+            return "Неизвестно";
+        }
+      }
+
+      function downloadPDF() {
+        alert("Функция скачивания PDF будет доступна в полной версии");
+      }
+
+      function showError() {
+        document.getElementById("loadingMessage").style.display = "none";
+        document.getElementById("errorMessage").classList.remove("hidden");
+      }
+
+      async function logout() {
+        try {
+          await fetch("/auth/logout");
+          window.location.href = "/login.html";
+        } catch (error) {
+          console.error("Ошибка выхода:", error);
+        }
+      }
+    </script>
+  </body>
+</html>
